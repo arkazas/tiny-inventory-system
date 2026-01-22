@@ -1,0 +1,3 @@
+**/__generated**
+*.ejs
+pnpm-lock.yaml

@@ -1,0 +1,408 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Tiny Inventory API",
+    "description": "REST API for stores and products management.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "http://localhost:3001", "description": "Local" }
+  ],
+  "paths": {
+    "/api/stores": {
+      "get": {
+        "summary": "List all stores",
+        "tags": ["Stores"],
+        "responses": {
+          "200": {
+            "description": "List of stores (with productCount)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Store" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a store",
+        "tags": ["Stores"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateStoreBody" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Store" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation failed" }
+        }
+      }
+    },
+    "/api/stores/{id}": {
+      "get": {
+        "summary": "Get store by ID",
+        "tags": ["Stores"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": {
+            "description": "Store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Store" } }
+                }
+              }
+            }
+          },
+          "404": { "description": "Store not found" }
+        }
+      },
+      "put": {
+        "summary": "Update a store",
+        "tags": ["Stores"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateStoreBody" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Store" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation failed" },
+          "404": { "description": "Store not found" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a store (soft delete)",
+        "tags": ["Stores"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Store not found" }
+        }
+      }
+    },
+    "/api/stores/{id}/analytics": {
+      "get": {
+        "summary": "Store analytics",
+        "tags": ["Stores"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "lowStockThreshold", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Analytics (totalProducts, inventoryValue, lowStock)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "storeId": { "type": "string" },
+                    "totalProducts": { "type": "integer" },
+                    "inventoryValue": { "type": "number" },
+                    "lowStock": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "productId": { "type": "string" },
+                          "name": { "type": "string" },
+                          "quantity": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid lowStockThreshold" },
+          "404": { "description": "Store not found" }
+        }
+      }
+    },
+    "/api/stores/{storeId}/products": {
+      "get": {
+        "summary": "List products for a store",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "minPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "sortBy", "in": "query", "schema": { "type": "string", "enum": ["name", "category", "price", "quantity", "createdAt", "updatedAt"], "default": "createdAt" } },
+          { "name": "sortOrder", "in": "query", "schema": { "type": "string", "enum": ["ASC", "DESC"], "default": "DESC" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products and pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "products": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Product" }
+                        },
+                        "pagination": {
+                          "type": "object",
+                          "properties": {
+                            "page": { "type": "integer" },
+                            "limit": { "type": "integer" },
+                            "total": { "type": "integer" },
+                            "totalPages": { "type": "integer" },
+                            "hasNextPage": { "type": "boolean" },
+                            "hasPreviousPage": { "type": "boolean" }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid query params" },
+          "404": { "description": "Store not found" }
+        }
+      },
+      "post": {
+        "summary": "Create a product",
+        "tags": ["Products"],
+        "parameters": [{ "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateProductBody" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Product" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation failed" },
+          "404": { "description": "Store not found" }
+        }
+      }
+    },
+    "/api/stores/{storeId}/products/categories": {
+      "get": {
+        "summary": "Get distinct product categories for a store",
+        "tags": ["Products"],
+        "parameters": [{ "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": {
+            "description": "Array of category strings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Store not found" }
+        }
+      }
+    },
+    "/api/stores/{storeId}/products/{id}": {
+      "get": {
+        "summary": "Get product by ID",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Product" } }
+                }
+              }
+            }
+          },
+          "404": { "description": "Product or store not found" }
+        }
+      },
+      "put": {
+        "summary": "Update a product",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateProductBody" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "result": { "$ref": "#/components/schemas/Product" } }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation failed" },
+          "404": { "description": "Product or store not found" }
+        }
+      },
+      "delete": {
+        "summary": "Delete a product (soft delete)",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "storeId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "404": { "description": "Product or store not found" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Store": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "location": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "closed", "maintenance", "temporarily_closed", "closed_permanently", "closed_temporarily"] },
+          "isActive": { "type": "boolean" },
+          "productCount": { "type": "integer", "description": "Present in list only" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateStoreBody": {
+        "type": "object",
+        "required": ["name", "location"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "location": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "status": { "type": "string", "enum": ["open", "closed", "maintenance", "temporarily_closed", "closed_permanently", "closed_temporarily"] },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdateStoreBody": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "location": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "status": { "type": "string", "enum": ["open", "closed", "maintenance", "temporarily_closed", "closed_permanently", "closed_temporarily"] },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "storeId": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "price": { "type": "number" },
+          "quantity": { "type": "integer" },
+          "status": { "type": "string", "enum": ["out_of_stock", "discontinued", "restocking", "preorder", "backorder", "special", "limited_time", "new", "featured"] },
+          "isActive": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CreateProductBody": {
+        "type": "object",
+        "required": ["name", "category", "price", "quantity"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+          "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "price": { "type": "number", "minimum": 0 },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string", "enum": ["out_of_stock", "discontinued", "restocking", "preorder", "backorder", "special", "limited_time", "new", "featured"] },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdateProductBody": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 150 },
+          "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "price": { "type": "number", "minimum": 0 },
+          "quantity": { "type": "integer", "minimum": 0 },
+          "status": { "type": "string", "enum": ["out_of_stock", "discontinued", "restocking", "preorder", "backorder", "special", "limited_time", "new", "featured"] },
+          "isActive": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

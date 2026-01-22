@@ -1,0 +1,12 @@
+{
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 120,
+  "plugins": ["prettier-plugin-sql"],
+  "keywordCase": "lower",
+  "language": "postgresql",
+  "tabWidth": 2,
+  "useTabs": false,
+  "expressionWidth": 80,
+  "linesBetweenQueries": 1
+}

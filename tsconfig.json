@@ -1,0 +1,40 @@
+{
+  "exclude": ["_templates/**/*", "esbuild.js"],
+  "compilerOptions": {
+    "module": "CommonJS",
+    "incremental": true,
+    "esModuleInterop": true,
+    "target": "esnext",
+    "types": ["node", "jest"],
+    "lib": ["es6", "dom", "esnext"],
+    "sourceMap": true,
+    "allowJs": true,
+    "moduleResolution": "node",
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "downlevelIteration": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitReturns": true,
+    "noImplicitThis": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "pretty": true,
+    "noFallthroughCasesInSwitch": true,
+    "alwaysStrict": true,
+    "removeComments": false,
+    "jsx": "react-jsx"
+  },
+  // these options seem to reduce CPU load
+  "watchOptions": {
+    // Use native file system events for files and directories
+    "watchFile": "useFsEvents",
+    "watchDirectory": "useFsEvents",
+    // Poll files for updates more frequently.
+    // when they're updated a lot.
+    "fallbackPolling": "dynamicPriority"
+  },
+  "files": ["global.d.ts"]
+}

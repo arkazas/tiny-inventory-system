@@ -1,0 +1,12 @@
+node_modules
+.env
+.idea
+*.log
+.DS_Store
+dist
+build
+coverage
+
+# SQLite database (Docker uses ./data)
+data/
+database.sqlite3
